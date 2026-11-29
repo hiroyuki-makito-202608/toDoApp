@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 
 public class ToDoApp {
     private static final String DB_URL = "jdbc:sqlite:todo.db";
@@ -25,7 +26,8 @@ public class ToDoApp {
     public static void main(String[] args) throws Exception {
         Class.forName("org.sqlite.JDBC");
         initializeDatabase();
-        HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
+        int port = serverPort();
+        HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
         server.createContext("/", exchange -> {
             String path = exchange.getRequestURI().getPath();
             if (path.equals("/") && exchange.getRequestMethod().equals("GET")) {
@@ -94,7 +96,30 @@ public class ToDoApp {
         });
         server.setExecutor(null);
         server.start();
-        System.out.println("サーバー起動: http://localhost:8080 （止めるときは Ctrl+C）");
+        System.out.println("サーバー起動: http://localhost:" + port + " （止めるときは Ctrl+C）");
+    }
+
+    private static int serverPort() throws IOException {
+        for (String fileName : List.of("config.properties", "application.properties", "server.properties")) {
+            Path config = Path.of(fileName);
+            if (!Files.isRegularFile(config))
+                continue;
+            Properties properties = new Properties();
+            try (var reader = Files.newBufferedReader(config, StandardCharsets.UTF_8)) {
+                properties.load(reader);
+            }
+            String value = properties.getProperty("port", properties.getProperty("server.port", "8080")).trim();
+            try {
+                int port = Integer.parseInt(value);
+                if (port < 1 || port > 65535)
+                    throw new IllegalArgumentException();
+                return port;
+            } catch (IllegalArgumentException e) {
+                throw new IllegalArgumentException(
+                        "設定ファイル " + fileName + " のポート番号が正しくありません。1から65535の整数を指定してください。");
+            }
+        }
+        return 8080;
     }
 
     private static void initializeDatabase() throws SQLException {

@@ -1,6 +1,16 @@
 # ToDoApp
 
-Java標準の`HttpServer`で動作する、SQLite保存のローカルToDoアプリです。画面は`http://localhost:8080/`で開きます。SQLite JDBCドライバーだけを外部依存として使用します。
+Java標準の`HttpServer`で動作する、SQLite保存のローカルToDoアプリです。画面のURLはポート設定に応じて変わり、既定は`http://localhost:8080/`です。SQLite JDBCドライバーだけを外部依存として使用します。
+
+## ポート設定
+
+プロジェクトフォルダーの`config.properties`を編集して、ポート番号を変更できます。
+
+```properties
+port=8081
+```
+
+設定ファイルがない場合や`port`がない場合は、従来どおりポート`8080`を使用します。`server.port=8081`という記述にも対応しています。指定できる範囲は`1`から`65535`です。
 
 ## 必要なもの
 
